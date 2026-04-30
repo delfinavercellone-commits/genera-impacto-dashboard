@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Genera Impacto — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --bg:       #080e1a;
+  --surface:  #0d1526;
+  --surface2: #111d35;
+  --border:   rgba(77,166,255,0.12);
+  --blue:     #4da6ff;
+  --blue2:    #1a6fc4;
+  --blue-dim: rgba(77,166,255,0.08);
+  --text:     #e8f0fe;
+  --muted:    #5a7199;
+  --green:    #3fb950;
+  --red:      #f85149;
+  --amber:    #d29922;
+  --font-h:   'Syne', sans-serif;
+  --font-b:   'Inter', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font-b); }
+
+/* ── LOGIN ── */
+#login-screen {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: var(--bg);
+  background-image: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(26,111,196,0.25) 0%, transparent 70%);
+}
+.login-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; padding: 44px 40px; width: 360px;
+  box-shadow: 0 0 80px rgba(77,166,255,0.06);
+}
+.login-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; }
+.login-logo-sq { width: 40px; height: 40px; background: var(--blue2); border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+.login-logo-sq svg { width: 22px; height: 22px; fill: white; }
+.login-brand { font-family: var(--font-h); font-size: 18px; font-weight: 700; color: var(--blue); }
+.login-title { font-family: var(--font-h); font-size: 22px; font-weight: 600; margin-bottom: 6px; }
+.login-sub { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
+.login-label { font-size: 11px; color: var(--muted); display: block; margin-bottom: 6px; letter-spacing: 0.5px; text-transform: uppercase; }
+.login-field { margin-bottom: 16px; }
+.login-input {
+  width: 100%; padding: 11px 14px; background: var(--surface2);
+  border: 1px solid var(--border); border-radius: 10px;
+  color: var(--text); font-size: 14px; font-family: var(--font-b);
+  outline: none; transition: border 0.2s;
+}
+.login-input:focus { border-color: rgba(77,166,255,0.4); }
+.login-btn {
+  width: 100%; padding: 12px; background: var(--blue2); color: white;
+  border: none; border-radius: 10px; font-size: 14px; font-weight: 500;
+  font-family: var(--font-h); cursor: pointer; margin-top: 4px;
+  transition: background 0.2s;
+}
+.login-btn:hover { background: var(--blue); }
+.login-error { color: var(--red); font-size: 12px; margin-top: 10px; display: none; }
+
+/* ── APP ── */
+#app { display: none; height: 100vh; flex-direction: row; }
+.sidebar {
+  width: 210px; min-height: 100vh; background: var(--surface);
+  border-right: 1px solid var(--border); display: flex;
+  flex-direction: column; padding: 24px 0; flex-shrink: 0;
+  position: fixed; top: 0; left: 0; height: 100vh; z-index: 10;
+}
+.sidebar-logo { display: flex; align-items: center; gap: 10px; padding: 0 18px 22px; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
+.logo-sq { width: 32px; height: 32px; background: var(--blue2); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.logo-sq svg { width: 16px; height: 16px; fill: white; }
+.logo-name { font-family: var(--font-h); font-size: 13px; font-weight: 700; color: var(--blue); line-height: 1.3; }
+.nav-section { font-size: 9px; color: var(--muted); padding: 12px 18px 4px; letter-spacing: 1.2px; text-transform: uppercase; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px 18px;
+  color: var(--muted); font-size: 12px; cursor: pointer; font-family: var(--font-b);
+  border-left: 2px solid transparent; transition: all 0.15s;
+}
+.nav-item:hover { background: var(--blue-dim); color: var(--text); }
+.nav-item.active { background: var(--blue-dim); color: var(--blue); border-left-color: var(--blue); }
+.nav-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.role-pill {
+  font-size: 9px; font-weight: 600; padding: 4px 10px;
+  border-radius: 20px; margin: 2px 14px 6px; text-align: center;
+  font-family: var(--font-h); letter-spacing: 0.8px;
+}
+.pill-admin  { background: rgba(77,166,255,0.12); color: var(--blue);  border: 1px solid rgba(77,166,255,0.25); }
+.pill-dueno  { background: rgba(210,153,34,0.12); color: var(--amber); border: 1px solid rgba(210,153,34,0.25); }
+.pill-socio  { background: rgba(63,185,80,0.12);  color: var(--green); border: 1px solid rgba(63,185,80,0.25); }
+.sidebar-bottom { margin-top: auto; }
+.sidebar-user {
+  display: flex; align-items: center; gap: 10px; padding: 14px 18px;
+  border-top: 1px solid var(--border); cursor: pointer;
+}
+.user-avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--blue2); display: flex; align-items: center;
+  justify-content: center; font-size: 11px; font-weight: 600;
+  color: white; font-family: var(--font-h); flex-shrink: 0;
+}
+.user-name  { font-size: 12px; color: var(--text); font-weight: 500; }
+.user-role  { font-size: 10px; color: var(--muted); }
+.logout-btn { font-size: 10px; color: var(--muted); padding: 8px 18px; cursor: pointer; }
+.logout-btn:hover { color: var(--red); }
+
+.main-content { margin-left: 210px; padding: 28px 32px; min-height: 100vh; flex: 1; }
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+.page-title { font-family: var(--font-h); font-size: 26px; font-weight: 700; color: var(--text); }
+.page-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.month-pill { background: var(--surface2); border: 1px solid var(--border); color: var(--blue); font-size: 11px; font-weight: 500; padding: 6px 14px; border-radius: 20px; font-family: var(--font-h); }
+
+.loading-overlay { display: flex; align-items: center; justify-content: center; min-height: 300px; }
+.spinner { width: 32px; height: 32px; border: 2px solid var(--border); border-top-color: var(--blue); border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── CARDS ── */
+.kpi-grid { display: grid; gap: 12px; margin-bottom: 16px; }
+.kpi-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 18px 20px;
+  transition: border-color 0.2s;
+}
+.kpi-card:hover { border-color: rgba(77,166,255,0.25); }
+.kpi-label { font-size: 10px; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.6px; }
+.kpi-value { font-family: var(--font-h); font-size: 24px; font-weight: 700; color: var(--text); }
+.kpi-delta { font-size: 11px; margin-top: 5px; }
+.up { color: var(--green); } .dn { color: var(--red); } .neutral { color: var(--muted); }
+
+.section-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 14px; }
+.card-title { font-family: var(--font-h); font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 16px; }
+
+/* ── HERO BOX ── */
+.hero-box {
+  background: linear-gradient(135deg, #0a1f3d 0%, #0e3060 50%, #1a6fc4 100%);
+  border: 1px solid rgba(77,166,255,0.3); border-radius: 16px;
+  padding: 24px 28px; margin-bottom: 16px;
+  position: relative; overflow: hidden;
+}
+.hero-box::after {
+  content: ''; position: absolute; top: -40px; right: -40px;
+  width: 160px; height: 160px; border-radius: 50%;
+  background: rgba(77,166,255,0.08); pointer-events: none;
+}
+.hero-label { font-size: 11px; color: rgba(77,166,255,0.8); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.6px; }
+.hero-val { font-family: var(--font-h); font-size: 38px; font-weight: 700; color: white; }
+.hero-sub { font-size: 12px; color: rgba(255,255,255,0.4); margin-top: 6px; }
+
+/* ── TABLE ── */
+table.dt { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.dt th { font-size: 10px; color: var(--muted); font-weight: 500; padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); text-transform: uppercase; letter-spacing: 0.5px; }
+table.dt td { padding: 10px 10px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+table.dt tr:last-child td { border-bottom: none; }
+table.dt tr:hover td { background: var(--blue-dim); }
+
+.badge { display: inline-block; font-size: 10px; font-weight: 500; padding: 3px 10px; border-radius: 20px; }
+.b-green { background: rgba(63,185,80,0.12);  color: var(--green); border: 1px solid rgba(63,185,80,0.2); }
+.b-amber { background: rgba(210,153,34,0.12); color: var(--amber); border: 1px solid rgba(210,153,34,0.2); }
+.b-blue  { background: rgba(77,166,255,0.12); color: var(--blue);  border: 1px solid rgba(77,166,255,0.2); }
+.b-red   { background: rgba(248,81,73,0.12);  color: var(--red);   border: 1px solid rgba(248,81,73,0.2); }
+
+/* ── SIMULADOR ── */
+.sim-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.sim-row:last-child { border-bottom: none; }
+.sim-name { font-size: 12px; color: var(--text); width: 80px; flex-shrink: 0; }
+.sim-val  { font-size: 13px; font-weight: 600; color: var(--blue); width: 70px; text-align: right; flex-shrink: 0; font-family: var(--font-h); }
+input[type=range] { accent-color: var(--blue); flex: 1; }
+
+.result-inner { background: var(--surface2); border-radius: 10px; padding: 14px; margin-top: 12px; }
+.r-row { display: flex; justify-content: space-between; font-size: 12px; padding: 5px 0; }
+.r-label { color: var(--muted); }
+.r-val   { font-weight: 500; color: var(--text); }
+.profit-box { background: rgba(77,166,255,0.08); border: 1px solid rgba(77,166,255,0.2); border-radius: 10px; padding: 14px; margin-top: 10px; }
+.profit-label { font-size: 10px; color: var(--blue); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+.profit-val { font-family: var(--font-h); font-size: 26px; font-weight: 700; color: var(--blue); }
+
+/* ── FINANCIERA ── */
+.fin-tile { background: var(--surface2); border-radius: 12px; padding: 16px; }
+.fin-label  { font-size: 10px; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+.fin-amount { font-family: var(--font-h); font-size: 22px; font-weight: 700; }
+.fin-sub    { font-size: 10px; color: var(--muted); margin-top: 4px; }
+.bar { height: 3px; background: var(--border); border-radius: 3px; margin-top: 10px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 3px; transition: width 0.8s ease; }
+
+/* ── UPLOAD ── */
+.upload-zone {
+  border: 1px dashed rgba(77,166,255,0.25); border-radius: 10px;
+  padding: 20px; text-align: center; cursor: pointer;
+  color: var(--muted); font-size: 12px; transition: all 0.2s;
+}
+.upload-zone:hover { background: var(--blue-dim); color: var(--blue); border-color: rgba(77,166,255,0.4); }
+.btn-primary {
+  width: 100%; padding: 12px; background: var(--blue2); color: white;
+  border: none; border-radius: 10px; font-size: 13px; font-weight: 600;
+  font-family: var(--font-h); cursor: pointer; margin-top: 12px; transition: background 0.2s;
+}
+.btn-primary:hover { background: var(--blue); }
+
+select, input[type=date] {
+  width: 100%; padding: 9px 12px; background: var(--surface2);
+  color: var(--text); border: 1px solid var(--border); border-radius: 8px;
+  font-size: 12px; font-family: var(--font-b); outline: none;
+}
+label.lbl { font-size: 10px; color: var(--muted); display: block; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+.page { display: none; }
+.page.active { display: block; }
+
+.error-box { background: rgba(248,81,73,0.1); border: 1px solid rgba(248,81,73,0.2); border-radius: 10px; padding: 16px; color: var(--red); font-size: 13px; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ LOGIN ══════════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+  
+      <div class="login-brand">Genera Impacto</div>
+    </div>
+    <div class="login-title">Bienvenido</div>
+    <div class="login-sub">Ingresá con tu usuario para acceder al dashboard</div>
+    <div class="login-field">
+      <label class="login-label">Usuario</label>
+      <input class="login-input" type="text" id="login-user" placeholder="ej: marco" autocomplete="off" />
+    </div>
+    <div class="login-field">
+      <label class="login-label">Contraseña</label>
+      <input class="login-input" type="password" id="login-pass" placeholder="••••••••" />
+    </div>
+    <button class="login-btn" onclick="doLogin()">Ingresar</button>
+    <div class="login-error" id="login-error">Usuario o contraseña incorrectos</div>
+  </div>
+</div>
+
+<!-- ══════════════ APP ══════════════ -->
+<div id="app">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+
+      <div class="logo-name">Genera<br>Impacto</div>
+    </div>
+    <div id="sidebar-nav"></div>
+    <div class="sidebar-bottom">
+      <div class="sidebar-user" id="sidebar-user-info">
+        <div class="user-avatar" id="user-avatar">--</div>
+        <div>
+          <div class="user-name" id="user-name-label">--</div>
+          <div class="user-role" id="user-role-label">--</div>
+        </div>
+      </div>
+      <div class="logout-btn" onclick="doLogout()">Cerrar sesión</div>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <!-- DASHBOARD -->
+    <div class="page" id="page-dashboard">
+      <div class="topbar">
+        <div><div class="page-title">Dashboard general</div><div class="page-sub">Métricas globales de la agencia</div></div>
+        <div class="month-pill" id="dash-month">Cargando...</div>
+      </div>
+      <div id="dash-content"><div class="loading-overlay"><div class="spinner"></div></div></div>
+    </div>
+
+    <!-- MI RESULTADO (dueño) -->
+    <div class="page" id="page-dueno">
+      <div class="topbar">
+        <div><div class="page-title">Mi resultado</div><div class="page-sub">Tu ganancia neta tras distribuir a socios</div></div>
+        <div class="month-pill">Abril 2026</div>
+      </div>
+      <div id="dueno-content"><div class="loading-overlay"><div class="spinner"></div></div></div>
+    </div>
+
+    <!-- MI RESUMEN (socio) -->
+    <div class="page" id="page-socio">
+      <div class="topbar">
+        <div><div class="page-title" id="socio-title">Mi resumen</div><div class="page-sub" id="socio-sub">Tu participación en la agencia</div></div>
+        <div class="month-pill">Abril 2026</div>
+      </div>
+      <div id="socio-content"><div class="loading-overlay"><div class="spinner"></div></div></div>
+    </div>
+
+    <!-- SUELDOS -->
+    <div class="page" id="page-sueldos">
+      <div class="topbar">
+        <div><div class="page-title">Sueldos y pagos</div><div class="page-sub">Equipo y comprobantes</div></div>
+        <div class="month-pill">Abril 2026</div>
+      </div>
+      <div id="sueldos-content"><div class="loading-overlay"><div class="spinner"></div></div></div>
+    </div>
+
+    <!-- SIMULADOR -->
+    <div class="page" id="page-simulador">
+      <div class="topbar">
+        <div><div class="page-title">Simulador</div><div class="page-sub">Impacto de cambios salariales en el profit</div></div>
+        <div class="month-pill">Simulación</div>
+      </div>
+      <div id="sim-content"><div class="loading-overlay"><div class="spinner"></div></div></div>
+    </div>
+
+    <!-- FINANCIERA -->
+    <div class="page" id="page-financiera">
+      <div class="topbar">
+        <div><div class="page-title">Financiera</div><div class="page-sub">Cash flow y saldos en tiempo real</div></div>
+        <div class="month-pill">Abril 2026</div>
+      </div>
+      <div id="fin-content"><div class="loading-overlay"><div class="spinner"></div></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbyWaDf_hausJNPkUz1aD5u9Be-1J7QTjZkLFlpNpDSECSYYhOTmmaA6irDp2YakU0-y/exec';
+
+// ── USUARIOS ──────────────────────────────────────────────
+const USERS = {
+  'admin':  { pass: 'delfiymanu', role: 'admin',  name: 'Administrador',  socio: null },
+  'manu':   { pass: 'delfiymanu', role: 'dueno',  name: 'Manu',           socio: 'Manu' },
+  'marco':  { pass: 'marco2000',  role: 'socio',  name: 'Marco',          socio: 'Marco' },
+  'mathi':  { pass: 'mathi2002',  role: 'socio',  name: 'Mathi',          socio: 'Mathi' },
+  'pablo':  { pass: 'pablo2003',  role: 'socio',  name: 'Pablo',          socio: 'Pablo' },
+  'ulises': { pass: 'uli2001',    role: 'socio',  name: 'Ulises',         socio: 'Ulises' },
+};
+
+const SOCIOS_PCT = { Marco: 9, Mathi: 9, Pablo: 9, Ulises: 18, Manu: 55 };
+
+const NAV = {
+  admin: [
+    { section: 'General',      items: [{ id:'dashboard', label:'Dashboard' }] },
+    { section: 'Dueño',        items: [{ id:'dueno',     label:'Mi resultado' }] },
+    { section: 'Operaciones',  items: [{ id:'sueldos',   label:'Sueldos y pagos' }, { id:'simulador', label:'Simulador' }] },
+    { section: 'Finanzas',     items: [{ id:'financiera',label:'Financiera' }] },
+  ],
+  dueno: [
+    { section: 'General',      items: [{ id:'dashboard', label:'Dashboard' }] },
+    { section: 'Mi cuenta',    items: [{ id:'dueno',     label:'Mi resultado' }] },
+    { section: 'Operaciones',  items: [{ id:'sueldos',   label:'Sueldos y pagos' }, { id:'simulador', label:'Simulador' }] },
+    { section: 'Finanzas',     items: [{ id:'financiera',label:'Financiera' }] },
+  ],
+  socio: [
+    { section: 'General',      items: [{ id:'dashboard', label:'Dashboard' }] },
+    { section: 'Mi cuenta',    items: [{ id:'socio',     label:'Mi resumen' }] },
+  ],
+};
+
+let currentUser = null;
+let currentPage = '';
+let chartInstances = {};
+let dataCache = {};
+
+// ── LOGIN ──────────────────────────────────────────────────
+function doLogin() {
+  const u = document.getElementById('login-user').value.trim().toLowerCase();
+  const p = document.getElementById('login-pass').value;
+  if (USERS[u] && USERS[u].pass === p) {
+    currentUser = { ...USERS[u], username: u };
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    setupApp();
+  } else {
+    document.getElementById('login-error').style.display = 'block';
+  }
+}
+document.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+function doLogout() {
+  currentUser = null; dataCache = {};
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+}
+
+// ── SETUP APP ──────────────────────────────────────────────
+function setupApp() {
+  const role = currentUser.role;
+  document.getElementById('user-avatar').textContent = currentUser.name.slice(0,2).toUpperCase();
+  document.getElementById('user-name-label').textContent = currentUser.name;
+  document.getElementById('user-role-label').textContent = role === 'admin' ? 'Administrador' : role === 'dueno' ? 'Dueño' : 'Socio';
+
+  // Sidebar
+  const nav = NAV[role];
+  let html = `<div class="role-pill pill-${role}">${role.toUpperCase()}</div>`;
+  nav.forEach(sec => {
+    html += `<div class="nav-section">${sec.section}</div>`;
+    sec.items.forEach(item => {
+      html += `<div class="nav-item" id="nav-${item.id}" onclick="goTo('${item.id}')"><span class="nav-dot"></span>${item.label}</div>`;
+    });
+  });
+  document.getElementById('sidebar-nav').innerHTML = html;
+
+  goTo(nav[0].items[0].id);
+}
+
+// ── NAVIGATE ───────────────────────────────────────────────
+function goTo(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + pageId)?.classList.add('active');
+  document.getElementById('nav-' + pageId)?.classList.add('active');
+  currentPage = pageId;
+
+  if (pageId === 'dashboard')   loadDashboard();
+  if (pageId === 'dueno')       loadDueno();
+  if (pageId === 'socio')       loadSocio();
+  if (pageId === 'sueldos')     loadSueldos();
+  if (pageId === 'simulador')   loadSimulador();
+  if (pageId === 'financiera')  loadFinanciera();
+}
+
+// ── FETCH ──────────────────────────────────────────────────
+async function apiFetch(action, user = '') {
+  const key = action + user;
+  if (dataCache[key]) return dataCache[key];
+  const url = `${API}?action=${action}${user ? '&user=' + user : ''}`;
+  try {
+    const res  = await fetch(url);
+    const data = await res.json();
+    dataCache[key] = data;
+    return data;
+  } catch(e) {
+    return { error: 'Error de conexión: ' + e.message };
+  }
+}
+
+function fmt(n) {
+  if (!n && n !== 0) return '$0';
+  return '$' + Math.round(parseFloat(n)).toLocaleString('es-AR');
+}
+function fmtPct(n) { return parseFloat(n).toFixed(1) + '%'; }
+
+function destroyChart(id) {
+  if (chartInstances[id]) { chartInstances[id].destroy(); delete chartInstances[id]; }
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────
+async function loadDashboard() {
+  if (dataCache['dashboard-rendered']) return;
+  const data = await apiFetch('resumen');
+  const mes  = new Date().toLocaleString('es-AR', { month: 'long', year: 'numeric' });
+  document.getElementById('dash-month').textContent = mes.charAt(0).toUpperCase() + mes.slice(1);
+
+  if (data.error) {
+    document.getElementById('dash-content').innerHTML = `<div class="error-box">Error al cargar datos: ${data.error}</div>`;
+    return;
+  }
+
+  const profit = data.rentabilidad || 0;
+  const fac    = data.facturacionTotal || 0;
+  const inv    = data.inversionEquipo || 0;
+  const pm     = data.profitMargin || 0;
+
+  // Altas/bajas del último mes con datos
+  const evo = (data.evolucion || []).filter(e => e.facturacion > 0);
+  const lastEvo = evo[evo.length - 1] || {};
+  const prevEvo = evo[evo.length - 2] || {};
+  const varPct  = prevEvo.facturacion > 0 ? ((fac - prevEvo.facturacion) / prevEvo.facturacion * 100).toFixed(1) : 0;
+
+  document.getElementById('dash-content').innerHTML = `
+    <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr);">
+      <div class="kpi-card"><div class="kpi-label">Facturación total</div><div class="kpi-value">${fmt(fac)}</div><div class="kpi-delta ${varPct >= 0 ? 'up':'dn'}">${varPct >= 0 ? '+':''}${varPct}% vs mes anterior</div></div>
+      <div class="kpi-card"><div class="kpi-label">Profit neto</div><div class="kpi-value" style="color:var(--blue)">${fmt(profit)}</div><div class="kpi-delta up">${fmtPct(pm)} margen</div></div>
+      <div class="kpi-card"><div class="kpi-label">Inversión equipo</div><div class="kpi-value">${fmt(inv)}</div><div class="kpi-delta neutral">Costo del mes</div></div>
+      <div class="kpi-card"><div class="kpi-label">Rentabilidad</div><div class="kpi-value">${fmt(profit)}</div><div class="kpi-delta up">Después de gastos</div></div>
+    </div>
+    <div class="section-card">
+      <div class="card-title">Evolución de facturación</div>
+      <div style="position:relative;height:180px;"><canvas id="c-dash-evo" role="img" aria-label="Evolución facturación">Facturación mensual.</canvas></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+      <div class="section-card" style="margin-bottom:0;">
+        <div class="card-title">Altas y bajas</div>
+        <div style="position:relative;height:150px;"><canvas id="c-dash-ab" role="img" aria-label="Altas y bajas">Altas y bajas.</canvas></div>
+      </div>
+      <div class="section-card" style="margin-bottom:0;">
+        <div class="card-title">Distribución socios</div>
+        <div style="position:relative;height:150px;"><canvas id="c-dash-socios" role="img" aria-label="Socios">Socios.</canvas></div>
+      </div>
+    </div>
+  `;
+
+  // Chart evolución
+  const labels = evo.map(e => e.mes.slice(0,3));
+  const facData = evo.map(e => e.facturacion);
+  destroyChart('dash-evo');
+  chartInstances['dash-evo'] = new Chart(document.getElementById('c-dash-evo'), {
+    type: 'bar',
+    data: { labels, datasets: [{ data: facData, backgroundColor: '#1a6fc4', borderRadius: 6, hoverBackgroundColor: '#4da6ff' }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+      scales: { x: { ticks: { font:{size:10}, color:'#5a7199' }, grid:{display:false}, border:{color:'rgba(255,255,255,0.05)'} },
+                y: { ticks: { font:{size:10}, color:'#5a7199', callback: v => '$'+Math.round(v/1000000)+'M' }, grid:{color:'rgba(255,255,255,0.04)'}, border:{display:false} } } }
+  });
+
+  // Chart altas/bajas
+  destroyChart('dash-ab');
+  chartInstances['dash-ab'] = new Chart(document.getElementById('c-dash-ab'), {
+    type: 'line',
+    data: { labels, datasets: [
+      { label:'Altas', data: evo.map(e=>e.altas), borderColor:'#3fb950', pointRadius:3, tension:0.4, borderWidth:2, fill:false },
+      { label:'Bajas', data: evo.map(e=>e.bajas), borderColor:'#f85149', pointRadius:3, tension:0.4, borderWidth:2, fill:false }
+    ]},
+    options: { responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { font:{size:10}, color:'#5a7199', boxWidth:8 } } },
+      scales: { x: { ticks:{font:{size:10},color:'#5a7199'}, grid:{display:false} },
+                y: { ticks:{font:{size:10},color:'#5a7199'}, grid:{color:'rgba(255,255,255,0.04)'}, border:{display:false} } } }
+  });
+
+  // Chart socios
+  destroyChart('dash-socios');
+  chartInstances['dash-socios'] = new Chart(document.getElementById('c-dash-socios'), {
+    type: 'doughnut',
+    data: { labels: ['Marco 9%','Mathi 9%','Pablo 9%','Ulises 18%','Manu 55%'],
+            datasets: [{ data:[9,9,9,18,55], backgroundColor:['#4da6ff','#3fb950','#d29922','#f85149','#1a6fc4'], borderWidth:0 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout:'65%',
+      plugins: { legend: { position:'right', labels:{font:{size:10},color:'#5a7199',boxWidth:8} } } }
+  });
+
+  dataCache['dashboard-rendered'] = true;
+}
+
+// ── DUEÑO ─────────────────────────────────────────────────
+async function loadDueno() {
+  if (dataCache['dueno-rendered']) return;
+  const data = await apiFetch('resumen');
+  if (data.error) { document.getElementById('dueno-content').innerHTML = `<div class="error-box">${data.error}</div>`; return; }
+
+  const profit    = data.rentabilidad || 0;
+  const fac       = data.facturacionTotal || 0;
+  const inv       = data.inversionEquipo || 0;
+  const ganManu   = profit * 0.55;
+  const distSocios = profit * 0.45;
+
+  document.getElementById('dueno-content').innerHTML = `
+    <div class="hero-box">
+      <div class="hero-label">Lo que te llevás este mes</div>
+      <div class="hero-val">${fmt(ganManu)}</div>
+      <div class="hero-sub">55% del profit neto — tras distribuir a socios</div>
+    </div>
+    <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr);margin-bottom:16px;">
+      <div class="kpi-card"><div class="kpi-label">Facturación total</div><div class="kpi-value">${fmt(fac)}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Profit neto agencia</div><div class="kpi-value">${fmt(profit)}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Distribuido a socios</div><div class="kpi-value" style="color:var(--red)">-${fmt(distSocios)}</div><div class="kpi-delta neutral">45% del profit</div></div>
+      <div class="kpi-card"><div class="kpi-label">Tu ganancia neta</div><div class="kpi-value" style="color:var(--blue)">${fmt(ganManu)}</div><div class="kpi-delta up">55% del profit</div></div>
+    </div>
+    <div class="section-card" style="margin-bottom:0;">
+      <div class="card-title">Desglose de distribución</div>
+      <table class="dt">
+        <thead><tr><th>Socio</th><th>%</th><th>Monto este mes</th></tr></thead>
+        <tbody>
+          <tr><td>Marco</td><td>9%</td><td style="color:var(--blue);font-weight:600">${fmt(profit*0.09)}</td></tr>
+          <tr><td>Mathi</td><td>9%</td><td style="color:var(--blue);font-weight:600">${fmt(profit*0.09)}</td></tr>
+          <tr><td>Pablo</td><td>9%</td><td style="color:var(--blue);font-weight:600">${fmt(profit*0.09)}</td></tr>
+          <tr><td>Ulises</td><td>18%</td><td style="color:var(--amber);font-weight:600">${fmt(profit*0.18)}</td></tr>
+          <tr><td style="font-weight:600">Manu (vos)</td><td style="font-weight:600">55%</td><td style="color:var(--green);font-weight:600">${fmt(ganManu)}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  `;
+  dataCache['dueno-rendered'] = true;
+}
+
+// ── SOCIO ─────────────────────────────────────────────────
+async function loadSocio() {
+  if (dataCache['socio-rendered']) return;
+  const socioName = currentUser.socio;
+  const pct = SOCIOS_PCT[socioName] || 0;
+  document.getElementById('socio-title').textContent = `Mi resumen — ${socioName}`;
+  document.getElementById('socio-sub').textContent = `${pct}% de participación en la agencia`;
+
+  const data = await apiFetch('resumen');
+  if (data.error) { document.getElementById('socio-content').innerHTML = `<div class="error-box">${data.error}</div>`; return; }
+
+  const profit  = data.rentabilidad || 0;
+  const fac     = data.facturacionTotal || 0;
+  const ganancia = profit * (pct / 100);
+  const evo = (data.evolucion || []).filter(e => e.facturacion > 0);
+
+  document.getElementById('socio-content').innerHTML = `
+    <div class="hero-box">
+      <div class="hero-label">Tu ganancia este mes</div>
+      <div class="hero-val">${fmt(ganancia)}</div>
+      <div class="hero-sub">${pct}% del profit neto de la agencia</div>
+    </div>
+    <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+      <div class="kpi-card"><div class="kpi-label">Facturación agencia</div><div class="kpi-value">${fmt(fac)}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Tu ganancia (${pct}%)</div><div class="kpi-value" style="color:var(--blue)">${fmt(ganancia)}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Profit agencia</div><div class="kpi-value">${fmt(profit)}</div></div>
+    </div>
+    <div class="section-card" style="margin-top:14px;margin-bottom:0;">
+      <div class="card-title">Evolución de tu ganancia</div>
+      <div style="position:relative;height:180px;"><canvas id="c-socio-evo" role="img" aria-label="Evolución ganancia socio">Evolución.</canvas></div>
+    </div>
+  `;
+
+  destroyChart('socio-evo');
+  chartInstances['socio-evo'] = new Chart(document.getElementById('c-socio-evo'), {
+    type: 'line',
+    data: { labels: evo.map(e=>e.mes.slice(0,3)),
+            datasets: [{ data: evo.map(e => e.facturacion * (pct/100) * 0.41),
+              borderColor:'#4da6ff', backgroundColor:'rgba(77,166,255,0.07)',
+              fill:true, tension:0.4, pointRadius:4, borderWidth:2 }] },
+    options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
+      scales: { x:{ticks:{font:{size:10},color:'#5a7199'},grid:{display:false}},
+                y:{ticks:{font:{size:10},color:'#5a7199',callback:v=>'$'+Math.round(v/1000)+'k'},grid:{color:'rgba(255,255,255,0.04)'},border:{display:false}} } }
+  });
+
+  dataCache['socio-rendered'] = true;
+}
+
+// ── SUELDOS ────────────────────────────────────────────────
+async function loadSueldos() {
+  if (dataCache['sueldos-rendered']) return;
+  const data = await apiFetch('sueldos');
+  if (data.error) { document.getElementById('sueldos-content').innerHTML = `<div class="error-box">${data.error}</div>`; return; }
+
+  const equipo = data.equipo || [];
+  const meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const mesActual = meses[new Date().getMonth()];
+
+  let rows = equipo.map(e => {
+    const estado = e.cobros?.[mesActual];
+    const estadoBadge = estado?.toLowerCase().includes('cobro') ? `<span class="badge b-green">Cobrado</span>` : `<span class="badge b-amber">Pendiente</span>`;
+    return `<tr>
+      <td>${e.nombre}</td>
+      <td style="color:var(--muted)">${e.alias || '—'}</td>
+      <td>${e.monto ? fmt(e.monto) : '—'}</td>
+      <td style="color:var(--muted)">${e.fechaPago || '—'}</td>
+      <td>${estadoBadge}</td>
+      <td><span style="color:var(--blue);font-size:11px;cursor:pointer;">Ver</span></td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('sueldos-content').innerHTML = `
+    <div class="section-card">
+      <div class="card-title">Equipo — ${mesActual} 2026</div>
+      ${equipo.length === 0 ? '<p style="color:var(--muted);font-size:13px;">No se encontraron datos de sueldos.</p>' : `
+      <table class="dt">
+        <thead><tr><th>Nombre</th><th>Alias</th><th>Monto</th><th>Fecha cobro</th><th>Estado</th><th>Comprobante</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`}
+    </div>
+    <div class="section-card" style="margin-bottom:0;">
+      <div class="card-title">Cargar comprobante de pago</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+        <div><label class="lbl">Empleado</label>
+          <select><option value="">Seleccionar...</option>${equipo.map(e=>`<option>${e.nombre}</option>`).join('')}</select></div>
+        <div><label class="lbl">Fecha de pago</label><input type="date" /></div>
+      </div>
+      <div class="upload-zone">Arrastrá el comprobante acá o hacé clic — PDF, JPG, PNG</div>
+      <button class="btn-primary">Guardar comprobante</button>
+    </div>
+  `;
+  dataCache['sueldos-rendered'] = true;
+}
+
+// ── SIMULADOR ──────────────────────────────────────────────
+async function loadSimulador() {
+  if (dataCache['sim-rendered']) return;
+  const [resumen, sueldos] = await Promise.all([apiFetch('resumen'), apiFetch('sueldos')]);
+  const equipo = (sueldos.equipo || []).slice(0,6);
+  const fac    = resumen.facturacionTotal || 0;
+  const otros  = resumen.inversionEquipo || 0;
+
+  const sliders = equipo.map((e, i) => `
+    <div class="sim-row">
+      <div class="sim-name">${e.nombre.split(' ')[0]}</div>
+      <input type="range" min="100000" max="2000000" step="50000" value="${e.monto || 500000}"
+             oninput="updateSim()" id="ss${i}" style="flex:1;">
+      <div class="sim-val" id="sv${i}">${fmt(e.monto || 500000)}</div>
+    </div>`).join('');
+
+  document.getElementById('sim-content').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div class="section-card" style="margin-bottom:0;">
+        <div class="card-title">Ajustá los sueldos</div>
+        <div id="sim-sliders">${sliders}</div>
+      </div>
+      <div class="section-card" style="margin-bottom:0;">
+        <div class="card-title">Impacto proyectado</div>
+        <div class="result-inner">
+          <div class="r-row"><span class="r-label">Facturación</span><span class="r-val">${fmt(fac)}</span></div>
+          <div class="r-row"><span class="r-label">Masa salarial nueva</span><span class="r-val" id="rMasa">—</span></div>
+          <div class="r-row"><span class="r-label">Diferencia vs actual</span><span class="r-val" id="rDiff">—</span></div>
+          <div class="r-row"><span class="r-label">Otros gastos</span><span class="r-val">${fmt(otros)}</span></div>
+        </div>
+        <div class="profit-box">
+          <div class="profit-label">Profit neto proyectado</div>
+          <div class="profit-val" id="rProfit">—</div>
+        </div>
+        <div style="margin-top:14px;font-size:12px;">
+          <div style="font-weight:600;color:var(--text);margin-bottom:10px;font-family:var(--font-h);">Ganancia por socio</div>
+          <div class="r-row"><span class="r-label">Marco (9%)</span><span id="rs-Marco" style="font-weight:600;color:var(--blue)">—</span></div>
+          <div class="r-row"><span class="r-label">Mathi (9%)</span><span id="rs-Mathi" style="font-weight:600;color:var(--blue)">—</span></div>
+          <div class="r-row"><span class="r-label">Pablo (9%)</span><span id="rs-Pablo" style="font-weight:600;color:var(--blue)">—</span></div>
+          <div class="r-row"><span class="r-label">Ulises (18%)</span><span id="rs-Ulises" style="font-weight:600;color:var(--amber)">—</span></div>
+          <div class="r-row"><span class="r-label">Manu (55%)</span><span id="rs-Manu" style="font-weight:600;color:var(--green)">—</span></div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  window._simEquipo = equipo;
+  window._simFac    = fac;
+  window._simOtros  = otros;
+  updateSim();
+  dataCache['sim-rendered'] = true;
+}
+
+function updateSim() {
+  const equipo = window._simEquipo || [];
+  const fac    = window._simFac || 0;
+  const otros  = window._simOtros || 0;
+  const baseMasa = equipo.reduce((s,e) => s + (e.monto || 500000), 0);
+
+  let masa = 0;
+  equipo.forEach((e, i) => {
+    const el = document.getElementById('ss'+i);
+    if (!el) return;
+    const v = parseInt(el.value);
+    masa += v;
+    const vEl = document.getElementById('sv'+i);
+    if (vEl) vEl.textContent = fmt(v);
+  });
+
+  const diff   = masa - baseMasa;
+  const profit = fac - masa - otros;
+  if (profit < 0) {
+    document.getElementById('rProfit').style.color = 'var(--red)';
+  } else {
+    document.getElementById('rProfit').style.color = 'var(--blue)';
+  }
+
+  document.getElementById('rMasa').textContent   = fmt(masa);
+  document.getElementById('rDiff').textContent   = (diff >= 0 ? '+' : '') + fmt(diff);
+  document.getElementById('rDiff').style.color   = diff <= 0 ? 'var(--green)' : 'var(--red)';
+  document.getElementById('rProfit').textContent = fmt(profit);
+
+  const socios = { Marco:0.09, Mathi:0.09, Pablo:0.09, Ulises:0.18, Manu:0.55 };
+  Object.entries(socios).forEach(([nombre, pct]) => {
+    const el = document.getElementById('rs-'+nombre);
+    if (el) el.textContent = fmt(profit * pct);
+  });
+}
+
+// ── FINANCIERA ─────────────────────────────────────────────
+async function loadFinanciera() {
+  if (dataCache['fin-rendered']) return;
+  const data = await apiFetch('financiera');
+  if (data.error) { document.getElementById('fin-content').innerHTML = `<div class="error-box">${data.error}</div>`; return; }
+
+  const mp       = data.mp?.pesos || 0;
+  const banco    = data.banco?.pesos || 0;
+  const fin      = data.financiera?.pesos || 0;
+  const dolares  = data.dolares?.monto || 0;
+  const usdt     = data.usdt?.monto || 0;
+  const total    = mp + banco + fin;
+
+  const movs = (data.movimientos || []).slice(-10).reverse();
+  const movRows = movs.map(m => `
+    <tr>
+      <td style="color:var(--muted)">${m.fecha}</td>
+      <td>${m.cliente}</td>
+      <td><span class="badge b-blue">${m.destino || '—'}</span></td>
+      <td>${m.pesos ? fmt(m.pesos) : '—'}</td>
+      <td>${m.dolares ? '$'+m.dolares+' USD' : m.usdt ? '$'+m.usdt+' USDT' : '—'}</td>
+    </tr>`).join('');
+
+  document.getElementById('fin-content').innerHTML = `
+    <div class="section-card">
+      <div class="card-title">Saldos disponibles</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px;">
+        <div class="fin-tile"><div class="fin-label">Banco Santander</div><div class="fin-amount" style="color:var(--blue)">${fmt(banco)}</div><div class="fin-sub">Cuenta corriente</div><div class="bar"><div class="bar-fill" style="width:${total>0?Math.round(banco/total*100):0}%;background:var(--blue);"></div></div></div>
+        <div class="fin-tile"><div class="fin-label">Dólares</div><div class="fin-amount" style="color:var(--green)">USD ${Math.round(dolares).toLocaleString('es-AR')}</div><div class="fin-sub">Cuenta dólares</div><div class="bar"><div class="bar-fill" style="width:40%;background:var(--green);"></div></div></div>
+        <div class="fin-tile"><div class="fin-label">Mercado Pago</div><div class="fin-amount" style="color:var(--amber)">${fmt(mp)}</div><div class="fin-sub">Cuenta MP</div><div class="bar"><div class="bar-fill" style="width:${total>0?Math.round(mp/total*100):0}%;background:var(--amber);"></div></div></div>
+      </div>
+      <div style="background:rgba(77,166,255,0.07);border:1px solid rgba(77,166,255,0.15);border-radius:10px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:12px;color:var(--muted);">Liquidez total en pesos</span>
+        <span style="font-family:var(--font-h);font-size:18px;font-weight:700;color:var(--blue);">${fmt(total)}</span>
+      </div>
+    </div>
+    <div class="section-card" style="margin-bottom:0;">
+      <div class="card-title">Últimos movimientos</div>
+      ${movs.length === 0 ? '<p style="color:var(--muted);font-size:13px;">No se encontraron movimientos.</p>' : `
+      <table class="dt">
+        <thead><tr><th>Fecha</th><th>Cliente</th><th>Destino</th><th>Pesos</th><th>Moneda ext.</th></tr></thead>
+        <tbody>${movRows}</tbody>
+      </table>`}
+    </div>
+  `;
+  dataCache['fin-rendered'] = true;
+}
+</script>
+</body>
+</html>
